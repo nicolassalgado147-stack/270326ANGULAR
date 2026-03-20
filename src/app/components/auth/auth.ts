@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { AuthService } from '../../services/auth';
@@ -6,9 +7,10 @@ import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-auth',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './auth.html',
-  styleUrl: './auth.css',
+  styleUrls: ['./auth.css'],
 })
 
 
@@ -57,14 +59,14 @@ import { AuthService } from '../../services/auth';
     }
   }
 
-  ngOninit():void{
-    this.authService.estaAutenticado$.subscribe( autenticado=> {
-      console.log("onInit");
+  ngOnInit(): void {
+    this.authService.estaAutenticado$.subscribe((autenticado) => {
+      console.log('onInit');
 
-      if(autenticado){
-        this.router.navigate(['/chat'])
+      if (autenticado) {
+        this.router.navigate(['/chat']);
       }
-    })
-}
+    });
+  }
 }
 

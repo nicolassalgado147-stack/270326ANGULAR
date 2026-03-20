@@ -1,6 +1,7 @@
-import { Component, ViewChild, ElementRef, contentChild, inject, viewChild, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
+import { Component, ViewChild, ElementRef, inject, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
 import { MensajeChat } from '../../../models/chat';
 import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth';
 import { ChatService } from '../../services/chat';
 import { Router } from '@angular/router';
@@ -10,9 +11,10 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-chat',
-  imports: [FormsModule],
+  standalone: true,
+  imports: [CommonModule, FormsModule],
   templateUrl: './chat.html',
-  styleUrl: './chat.css',
+  styleUrls: ['./chat.css'],
 })
 export class Chat implements OnInit, OnDestroy, AfterViewChecked {
 
@@ -55,7 +57,7 @@ private async inicializarChat(): Promise<void>{
   }
 this.cargandoHistorial = true;
 try{
-  await this.chatService.InicializarChat(this.usuario.uid)
+  await this.chatService.inicializarChat(this.usuario.uid)
 } catch (error){
   console.error('Error al inicializar')
   throw error;
@@ -127,7 +129,7 @@ try{
     try{
       this.chatService.limpiarChat();
 
-      await this.authService.cerrarSesion
+      await this.authService.cerrarSesion();
       await this.router.navigate(['/auth']);
     }catch (error){
       console.error('Error al cerrarla esion desde el componente')
@@ -170,9 +172,9 @@ try{
   }
 
 
-  trackByMensaje( index:number, mensaje: MensajeChat){
-    return mensaje.id || `${mensaje.tipo} - ${mensaje.fechaEnvio}.getTime()}`
-}
+  trackByMensaje(index:number, mensaje: MensajeChat){
+    return mensaje.id || `${mensaje.tipo}-${mensaje.fechaEnvio.getTime()}`;
+  }
 
   formatearMensajeAsistente(contenido:string){
 
@@ -183,13 +185,14 @@ try{
   }
 
 
-  formatearHora(fecha: Date): string{
-    return fecha.toLocaleTimeString('es-ES', {
-      hour: '2-digit',
-      minute: '2-digit',
-    })
+  formatearHora(fecha: any) {
+  if (!fecha) return '';
 
-  }
+  // Si viene de Firestore como Timestamp, lo convertimos a Date
+  const d = fecha.toDate ? fecha.toDate() : new Date(fecha);
+
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
 
  async ngOnInit(): Promise <void>{
 

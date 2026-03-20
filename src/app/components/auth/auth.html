@@ -29,8 +29,7 @@
         [disabled]="autenticando"
         [class.loading]="autenticando"
       >
-        @if (!autenticando) {
-          <span class="google-icon">
+        <span *ngIf="!autenticando" class="google-icon">
             <svg width="20" height="20" viewBox="0 0 24 24">
               <path
                 fill="#4285F4"
@@ -50,20 +49,15 @@
               />
             </svg>
           </span>
-        } @else {
-          <span class="spinner"></span>
-        }
+          <span *ngIf="autenticando" class="spinner"></span>
 
         <span class="btn-text">
           <!--iniciando sesion       continuar con google(logo de google)-->
-
-          {{autenticando ? 'Iniciando sesión' : 'Continuar con google' }}
+          {{ autenticando ? 'Iniciando sesión' : 'Continuar con google' }}
         </span>
       </button>
       <!--mensaje de error-->
-      @if (mensajeError) {
-        <div class="error-message">✖️✖️✖️{{mensajeError}}</div>
-      }
+      <div *ngIf="mensajeError" class="error-message">✖️✖️✖️{{ mensajeError }}</div>
     </div>
 
     <!--informacion adicioanl-->
@@ -75,7 +69,7 @@
       <p class="info-text">no almacenamos tus contraseñas</p>
     </div>
     <div class="auth-footer">
-      <p>Desarrollado por<strong>Kevin Yoel Martinez Clavijo</strong></p>
+      <p>Desarrollado por<strong> Nico y Daniel</strong></p>
     </div>
   </div>
 

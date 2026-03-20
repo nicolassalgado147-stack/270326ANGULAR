@@ -20,7 +20,7 @@ export class ChatService {
 
   private firebaseService = inject(FirebaseService);
 
-  private geminiService = inject(GeminiService)
+  private geminiService = inject(GeminiService);
 
   private mensajeSubject = new BehaviorSubject<MensajeChat[]>([]);
 
@@ -32,16 +32,30 @@ export class ChatService {
 
   public asistenteRespondiendo$ = this.asistenteRespondiendo.asObservable();
 
-  async InicializarChat(usuarioId: string): Promise<void> {
-    if (this.cargandoHistorial) {
-      return;
-    }
-    this.cargandoHistorial = true;
+  async inicializarChat(usuarioId: string): Promise<void> {
+  // Validación de seguridad
+  if (!usuarioId || this.cargandoHistorial) {
+    return;
+  }
+
+  this.cargandoHistorial = true;
     try {
       this.firebaseService.obtenerMensajesUsuario(usuarioId).subscribe({
         next: (mensajes) => {
-          // actualizando el BehaviorSubject
-          this.mensajeSubject.next(mensajes);
+          // ordenamos el historico por fecha (del más antiguo al más reciente)
+          const mensajesOrdenados = [...mensajes].sort((a, b) => {
+            const fechaA = a.fechaEnvio instanceof Date
+              ? a.fechaEnvio
+              : (a.fechaEnvio as any)?.toDate?.();
+            const fechaB = b.fechaEnvio instanceof Date
+              ? b.fechaEnvio
+              : (b.fechaEnvio as any)?.toDate?.();
+            if (fechaA && fechaB) {
+              return fechaA.getTime() - fechaB.getTime();
+            }
+            return 0;
+          });
+          this.mensajeSubject.next(mensajesOrdenados);
           this.cargandoHistorial = false;
         },
         error: (error) => {
@@ -66,7 +80,7 @@ export class ChatService {
 
     if (!usuarioActual) {
       console.error('No  hay un usuario autenticado');
-      throw Error;
+      throw new Error('No hay un usuario autenticado');
     }
     if (!contenidoMensaje.trim()) {
       console.log('mensaje vacio');
@@ -101,12 +115,18 @@ export class ChatService {
       const historialParaGemini = this.geminiService.convertirHistorialGemini(
         mensajesActuales.slice(-6),
       );
-      const respuestaAsistente = await firstValueFrom(
-    
-      )
+
+      let respuestaAsistente = 'No se obtuvo respuesta del asistente';
+      try {
+        respuestaAsistente = await firstValueFrom(
+          this.geminiService.enviarMensaje(contenidoMensaje, historialParaGemini)
+        );
+      } catch (geminiError) {
+        console.error('Error en Gemini:', geminiError);
+        respuestaAsistente = 'No pude conectar con Gemini. Intenta nuevamente.';
+      }
 
       // configurar los mensajes para el asistente
-
       const mensajeAsistente: MensajeChat = {
         usuarioId: usuarioActual.uid,
         contenido: respuestaAsistente,
@@ -116,14 +136,12 @@ export class ChatService {
       };
 
       const mensajesActualizados = this.mensajeSubject.value;
-
       const nuevoMensajeEncontradoAsis = [...mensajesActualizados, mensajeAsistente];
       this.mensajeSubject.next(nuevoMensajeEncontradoAsis);
 
       try {
         await this.firebaseService.guardarMensaje(mensajeAsistente);
-        console.log("exito 2");
-
+        console.log('exito 2');
       } catch (error) {
         console.error('error al guardar el mensaje', error);
       }
@@ -138,17 +156,20 @@ export class ChatService {
         tipo: 'asistente',
       };
 
+      // Siempre actualizar UI con el mensaje de error
+      const mensajesActual = this.mensajeSubject.value;
+      this.mensajeSubject.next([...mensajesActual, mensajeError]);
+
       try {
         await this.firebaseService.guardarMensaje(mensajeError);
       } catch (saveError) {
         console.error('error al guardar el mensaje', saveError);
-        const mensajeActual = this.mensajeSubject.value;
-        this.mensajeSubject.next([...mensajeActual, mensajeError]);
       }
+
       throw error;
     } finally {
       this.asistenteRespondiendo.next(false);
-      console.log("ABAC")
+      console.log('ABAC');
     }
   }
   limpiarChat(): void {

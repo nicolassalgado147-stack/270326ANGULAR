@@ -9,6 +9,7 @@ import {
   onSnapshot,
   QuerySnapshot,
   DocumentData,
+  collectionData,
 } from '@angular/fire/firestore';
 
 import { ConversacionChat, MensajeChat } from '../../models/chat';
@@ -63,45 +64,17 @@ export class FirebaseService {
     }
   }
   //filtrar que los mensajes que se muestran sean los mensajes del usuario autenticado
-  obtenerMensajesUsuario(usuarioId: String): Observable<MensajeChat[]> {
-    {
-      return new Observable((observer) => {
-        const consulta = query(
-          collection(this.firestore, 'Mensajes'),
-          where('usuarioId', '==', usuarioId),
-        );
+  obtenerMensajesUsuario(usuarioId: string): Observable<MensajeChat[]> {
+    // Usar la colección en minúsculas para coincidir con el guardado
+    const mensajesRef = collection(this.firestore, 'mensajes');
 
-        //configurar el listener para que funcione en tiempo real snapshot
-        const unsubscribe = onSnapshot(
-          consulta,
-          (snapshot: QuerySnapshot<DocumentData>) => {
-            const mensajes: MensajeChat[] = snapshot.docs.map((doc) => {
-              const data = doc.data();
-              return {
-                id: doc.id,
-                usuarioId: data['usuarioId'],
-                contenido: data['contenido'],
-                estado: data['estado'],
-                tipo: data['tipo'],
-                //recordamos que firebase guarda timestamp, por lo que hay que convertirlo a date
-                fechaEnvio: data['fechaEnvio'].toDate(),
-              } as MensajeChat;
-            });
-            //ordenar los mensajes por fecha de envio
-            mensajes.sort((a, b) => a.fechaEnvio.getTime() - b.fechaEnvio.getTime());
-            observer.next(mensajes);
-          },
-          (error) => {
-            console.error('✖️ error al obtener mensajes en tiempo real');
-            observer.error(error);
-          },
-        );
-        //se retorna una des suscripcion al servicio
-        return () => {
-          unsubscribe;
-        };
-      });
-    }
+    const consulta = query(
+      mensajesRef,
+      where('usuarioId', '==', usuarioId)
+    );
+
+    // Devuelve el observable directamente desde AngularFire
+    return collectionData(consulta, { idField: 'id' }) as Observable<MensajeChat[]>;
   }
 
   //guardar la conversacion
@@ -117,14 +90,14 @@ export class FirebaseService {
         //conversion de la fechaenvio del mensaje chat
         mensajes: conversacion.mensaje.map((mensaje) => ({
           ...mensaje,
-          FechaEnvio: Timestamp.fromDate(mensaje.fechaEnvio),
+          fechaEnvio: Timestamp.fromDate(mensaje.fechaEnvio),
         })),
       };
 
       await addDoc(collectionConversaciones, conversacionGuardar);
     } catch (error: any) {
       console.error('✖️ error al guardar conversacion', error);
-      throw Error;
+      throw error;
     }
   }
 }

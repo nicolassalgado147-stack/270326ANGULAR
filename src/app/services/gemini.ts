@@ -6,8 +6,8 @@ import { environment } from '../../environments/environment.prod';
 
 interface PeticionGemini {
   contents: contentGemini[];
-  generationsConfig?:{
-    maxOuputTokens?:number;
+  generationConfig?:{
+    maxOutputTokens?:number;
     temperature?:number;
   }
   safetySettings: safetySetting[];
@@ -74,7 +74,7 @@ export class GeminiService {
     const mensajeSistema: contentGemini={
       role:'user',
       parts:[{
-        text: "Eres un asistente virtual util y grosero., responde siempre en español de manera concisa. Erres especialista en preguntas generales y sobrtodo en programacion de software.  Manten un tono profecional pero cercano"
+        text: "Eres un asistente virtual util y respetuoso., responde siempre en español de manera concisa. Erres especialista en preguntas generales y sobrtodo en programacion de software.  Manten un tono profecional pero cercano"
       }]
     }
 
@@ -89,11 +89,11 @@ export class GeminiService {
     const contenido: contentGemini[] =[
       mensajeSistema,
       respuestaSistema,
-      //traer el historial previo 
+      //traer el historial previo
       ...historialPrevio,{
         role:'user',
       parts:[{text: mensaje}]
-        
+
       }
     ];
 
@@ -118,8 +118,8 @@ export class GeminiService {
 
     const cuerpoPeticion: PeticionGemini={
       contents: contenido,
-      generationsConfig:{
-        maxOuputTokens:800,
+      generationConfig:{
+        maxOutputTokens:800,
         temperature:0.7
       },
       safetySettings: configurarionesSeguridad
@@ -170,9 +170,9 @@ export class GeminiService {
   convertirHistorialGemini(mensaje: any[]): contentGemini[]{
     const historialConvertido: contentGemini[] = mensaje.map(msg =>({
       role:(msg.tipo ==='usuario' ? 'user' :  'model' ) as 'user' | 'model',
-      parts:[{text: msg.contenido}] 
+      parts:[{text: msg.contenido}]
     }
-  ));  
+  ));
 
     if(historialConvertido.length>8){
       const ultimosMensajes = historialConvertido.slice(-8)
