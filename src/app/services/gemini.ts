@@ -78,13 +78,12 @@ export class GeminiService {
       }]
     }
 
-    const respuestaSistema: contentGemini ={
-      role
-      : 'model',
+    const respuestaSistema: contentGemini = {
+      role: 'model',
       parts: [{
-        text: 'Entendio, soy tu asistente virtual especializado en programacin de software,te contestare en españolll en que puedo ayudarte?'
-      }]
-    }
+        text: 'Entendido, soy tu asistente virtual especializado en programación de software, ¿en qué puedo ayudarte?'
+    }]
+  };
 
     const contenido: contentGemini[] =[
       mensajeSistema,
@@ -126,8 +125,7 @@ export class GeminiService {
     };
 
     //vamos a generar la irl completa
-    const urlCompleta = `${this.apiUrl}?key=${this.apiKey}`
-
+    const urlCompleta = `${this.apiUrl}?key=${this.apiKey}`;
     // hacer la peticion de HTTP de conectarnos a la API de gemini
     return this.http.post<RespuestaGemini>(urlCompleta, cuerpoPeticion,{headers})
     .pipe(
@@ -151,7 +149,7 @@ export class GeminiService {
         }
       }),
       catchError(error=>{
-        console.log("error al comunicarse con gemini")
+        console.log("error al comunicarse con gemini ", error )
         let mensajeError="Error al conctarse con gemini"
 
         if(error.status === 400){
@@ -183,9 +181,9 @@ export class GeminiService {
     }
     return historialConvertido;
   }
-  verificarConfiguracion(): boolean{
-    const configuracionValida = !!(this.apiKey && this.apiKey ! =="Tu_api_key_de_gemini" && this.apiUrl);
+  verificarConfiguracion(): boolean {
+    const configuracionValida = !!(this.apiKey && this.apiKey !== "Tu_api_key_de_gemini" && this.apiUrl);
     return configuracionValida;
-  }
+}
 }
 

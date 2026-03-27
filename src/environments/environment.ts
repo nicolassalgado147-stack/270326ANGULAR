@@ -12,6 +12,6 @@ export const environment ={
 
         gemini:{
         apiURL:"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
-        apiKey:"AIzaSyDhPDMsnkVJHWZbfPD1DJ0qoSNaqOg-jyI"
+        apiKey:"AIzaSyC6hyfIhl5emON-gPXd9Tc9EOzJSLnOC78"
     }
 }

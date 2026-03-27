@@ -19,7 +19,7 @@ export class authGuard implements CanActivate {
           console.log("Error acceso denegado")
           this.router.navigate(['/auth'])
         }else{
-          console.log("acceso permitido")
+          console.log("Acceso permitido")
         }
       }
     ),
